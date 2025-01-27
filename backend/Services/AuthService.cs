@@ -1,0 +1,85 @@
+﻿using EmployeePortal.Data;
+using EmployeePortal.DTO;
+using EmployeePortal.Extensions;
+using EmployeePortal.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+
+
+namespace EmployeePortal.Services
+{
+    public class AuthService : IAuthService
+    {
+        private readonly AppDbContext _context;
+        private readonly UserManager<User> _userManager;
+        private readonly RoleManager<IdentityRole> _roleManager;
+
+        public AuthService(RoleManager<IdentityRole> roleManager, UserManager<User> userManager, AppDbContext context)
+        {
+            _roleManager = roleManager;
+            _userManager = userManager;
+            _context = context;
+        }
+
+        public async Task<User> Register(UserDto request)
+        {
+            var user = new User
+            {
+                UserName = request.UserName,
+                Email = request.Email,
+                DateOfBirth = request.DateOfBirth
+            };
+
+            var result = await _userManager.CreateAsync(user, request.Password);
+            if (!result.Succeeded)
+            {
+                foreach (IdentityError error in result.Errors)
+                    Console.WriteLine($"Oops! {error.Description} ({error.Code}");
+              
+                throw new Exception("Password isn't hashed");
+            }
+
+            await _userManager.AddToRoleAsync(user, Enum.GetName(request.Role).ToUpper());
+
+            var employee = new Employee
+            {
+                FirstName = request.FirstName,
+                LastName = request.LastName,
+                DocumentNumber = request.DocumentNumber,
+                Phone = request.Phone,
+                Mobile = request.Mobile,
+                Manager = request.Manager,
+                UserId = Guid.Parse(user.Id),
+            };
+            
+            _context.Employees.Add(employee);
+
+            await _context.SaveChangesAsync();
+            return user;
+        }
+
+        public async Task<string> Login(LoginDto request)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(e => e.Email == request.Email);
+
+            if (user != null)
+            {
+                var loginResult = await _userManager.CheckPasswordAsync(user, request.Password);
+
+                if (loginResult)
+                {
+                    var roles = await _userManager.GetRolesAsync(user);
+                    var roleClaims = roles.Select(role => new Claim(ClaimTypes.Role, role)).ToList();
+                    roleClaims.Add(new Claim(ClaimTypes.Email, request.Email));
+                    var token = CreateTokenInJwtAuthorizationFromUsers.CreateToken(user, roleClaims);
+                    return System.Text.Json.JsonSerializer.Serialize(token);
+                }
+            }
+
+            throw new BadHttpRequestException("Invalid username or password.");
+        }
+
+        public async Task<List<User>> UserList() => await _context.Users.ToListAsync();
+    }
+}

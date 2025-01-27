@@ -1,0 +1,20 @@
+<div>
+    <mat-toolbar color="primary">
+        <mat-toolbar-row>
+            <span>COMPANY</span>
+            <span class="flexExpand"></span>
+            <div>
+                <button mat-raised-button color="accent" [routerLink]="'/login'" *ngIf="!this.authService.isLoggedIn()"> Login </button >
+                &nbsp;
+                <button mat-raised-button color="accent" [routerLink]="'/register'"> Create Account </button >
+                 &nbsp;
+                <button mat-raised-button color="accent" [routerLink]="'/employee'" *ngIf="this.authService.isLoggedIn()"> List </button >
+            </div>
+            <span class="flexExpand"></span>
+            <div>
+                <button mat-raised-button color="warn" (click)="logout()" *ngIf="this.authService.isLoggedIn()"> Logout </button >
+            </div>
+        </mat-toolbar-row>
+    </mat-toolbar>
+</div>
+<router-outlet></router-outlet>
