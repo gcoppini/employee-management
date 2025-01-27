@@ -15,5 +15,12 @@ export const routes: Routes = [
     },
     {
         path: "register", component: RegisterComponent
+    },
+    {
+        path: 'register/:id', component: RegisterComponent
+
+    },
+    { 
+        path: '**', redirectTo: 'login' 
     }
 ];

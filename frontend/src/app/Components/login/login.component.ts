@@ -8,7 +8,7 @@ import { MatError, MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../Services/AuthService';
-import { tap, pipe } from 'rxjs';
+
 
 @Component({
   selector: 'app-login',
@@ -25,7 +25,6 @@ export class LoginComponent {
 
   constructor(
     private authService: AuthService,
-    private router: Router
   ) { }
 
   login() {

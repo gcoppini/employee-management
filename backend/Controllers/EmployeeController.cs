@@ -23,6 +23,14 @@ namespace EmployeePortal.Controllers
             var allEmployees = await emp.GetAllEmployees();
             return Ok(allEmployees);
         }
+        
+        [Authorize]
+        [HttpGet("{id}")]
+        public async Task<ActionResult> GetEmployeeById(int id)
+        {
+            var employee = await emp.GetEmployeeById(id);
+            return Ok(employee);
+        }
 
         [MinimumAgeAuthorize(18)]
         [Authorize]

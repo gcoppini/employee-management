@@ -17,7 +17,16 @@ namespace EmployeePortal.Repository
         {
             return await db.Employees.ToListAsync();
         }
-
+        public async Task<Employee> GetEmployeeById(int id)
+        {
+            var employee = await db.Employees.FindAsync(id);
+            if (employee == null)
+            {
+                throw new Exception("Employee not found");
+            }
+            return employee;
+        }
+        
         public async Task SaveEmployee(Employee emp)
         {
             await db.Employees.AddAsync(emp);

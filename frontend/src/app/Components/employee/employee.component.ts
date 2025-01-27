@@ -6,6 +6,7 @@ import { Employee } from '../../Models/Employee';
 import { MatTableModule } from '@angular/material/table';
 import { MatMenuModule } from '@angular/material/menu';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -23,7 +24,10 @@ export class EmployeeComponent implements OnInit {
   employeeList: Employee[] = [];
   empService = inject(EmployeeService);
 
-  constructor(private changeDetectorRefs: ChangeDetectorRef) 
+  constructor(
+    private changeDetectorRefs: ChangeDetectorRef,
+    private router: Router
+  ) 
   {
   }
 
@@ -40,7 +44,7 @@ export class EmployeeComponent implements OnInit {
   }
 
   edit(id:number) {
-    alert(id);
+      this.router.navigate([`../register/${id}`])
   }
 
   del(id:number) {

@@ -15,6 +15,10 @@ export class EmployeeService {
     return this.http.get<Employee[]>(this.apiUrl);
   }
 
+  getEmployeeById(id: number) {
+    return this.http.get<Employee>(`${this.apiUrl}/${id}`);
+  }
+
   addEmployee(data: any) {
     return this.http.post(this.apiUrl, data);
   }

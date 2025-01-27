@@ -5,10 +5,11 @@ export interface Employee {
     userid: string;
     email: string;
     username: string;
-    firstname: string;
-    lastname: string;
+    firstName: string;
+    lastName: string;
     phone: string;
     mobile: string;
+    documentNumber: string,
     role: EnumRoles;
     manager?: Employee;
 }
