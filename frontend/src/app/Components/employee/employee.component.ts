@@ -19,7 +19,7 @@ import { CommonModule } from '@angular/common';
 
 export class EmployeeComponent implements OnInit {
 
-  displayedColumns: string[] = ['id','documentNumber','firstName','lastName','phone','mobile'];
+  displayedColumns: string[] = ['id','documentNumber','firstName','lastName','phone','mobile','edit','del'];
   employeeList: Employee[] = [];
   empService = inject(EmployeeService);
 
@@ -37,5 +37,19 @@ export class EmployeeComponent implements OnInit {
       this.employeeList = res;
       this.changeDetectorRefs.detectChanges();
     })
+  }
+
+  edit(id:number) {
+    alert(id);
+  }
+
+  del(id:number) {
+    if(confirm('Are you sure?'))
+    {
+      this.empService.deleteEmployee(id).subscribe((res) => {
+        this.getEmployees();
+        this.changeDetectorRefs.detectChanges();
+      });
+    }
   }
 }

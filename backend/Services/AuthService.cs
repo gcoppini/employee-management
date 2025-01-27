@@ -37,7 +37,7 @@ namespace EmployeePortal.Services
                 foreach (IdentityError error in result.Errors)
                     Console.WriteLine($"Oops! {error.Description} ({error.Code}");
               
-                throw new Exception("Password isn't hashed");
+                throw new Exception("Error creating new user");
             }
 
             await _userManager.AddToRoleAsync(user, Enum.GetName(request.Role).ToUpper());
@@ -50,7 +50,7 @@ namespace EmployeePortal.Services
                 Phone = request.Phone,
                 Mobile = request.Mobile,
                 Manager = request.Manager,
-                UserId = Guid.Parse(user.Id),
+                UserId = Guid.Parse(user.Id)
             };
             
             _context.Employees.Add(employee);

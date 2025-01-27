@@ -1,3 +1,3 @@
 export class environment {
-    static apiUrl: string = "";;
+    static apiUrl: string = "";
 }
