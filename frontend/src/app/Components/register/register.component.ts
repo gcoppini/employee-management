@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { AuthService } from '../../Services/AuthService';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CustomValidators } from '../../custom-validator';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,9 +13,6 @@ import { MatOption } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
 import { MatGridList, MatGridTile } from '@angular/material/grid-list';
 import { MatDatepicker, MatDatepickerInput, MatDatepickerToggle } from '@angular/material/datepicker';
-import { Employee } from '../../Models/Employee';
-import { EmployeeService } from '../../Services/employee.service';
-import { EnumRoles } from '../../Models/EnumRoles';
 
 
 @Component({
@@ -29,13 +26,13 @@ import { EnumRoles } from '../../Models/EnumRoles';
     MatDialogActions,
     MatDialogContent,
     CommonModule,
+    RouterModule,
     MatCardContent,
     MatCardTitle,
     MatCard,
     MatOption,
     MatSelect,
     MatGridTile,
-    RouterModule,
     MatDatepicker,
     MatDatepickerToggle,
     MatDatepickerInput,
@@ -45,8 +42,7 @@ import { EnumRoles } from '../../Models/EnumRoles';
   styleUrl: './register.component.css'
 })
 export class RegisterComponent {
-  id!: number;
-  employee?: Employee | undefined;
+
   
   registerForm = new FormGroup({
     email: new FormControl("", [Validators.required, Validators.email]),
@@ -54,12 +50,13 @@ export class RegisterComponent {
     firstName: new FormControl("", [Validators.required]),
     lastName: new FormControl("", [Validators.required]),
     phone: new FormControl("", [Validators.required]),
-    mobile: new FormControl("", [Validators.required]),
     documentNumber: new FormControl("", [Validators.required]),
     dateOfBirth: new FormControl("", [Validators.required]),
     role: new FormControl("", [Validators.required]),
     password: new FormControl("", [Validators.required]),
-    passwordConfirm: new FormControl("", [Validators.required])
+    passwordConfirm: new FormControl("", [Validators.required, CustomValidators.passwordsMatching]),
+    id: new FormControl(""),
+    userid: new FormControl("")
   },
     // add custom Validators to the form, to make sure that password and passwordConfirm are equal
     { validators: CustomValidators.passwordsMatching }
@@ -68,22 +65,18 @@ export class RegisterComponent {
   constructor(
     private router: Router,
     private authService: AuthService,
-    private activeRoute: ActivatedRoute,
-    private employeeService: EmployeeService
   ) { }
 
-  ngOnInit() {
-    this.activeRoute.params.subscribe(params=>{
-         this.id = params['id'];
-         if(this.id > 0)
-          this.getEmployeeyId(this.id);
-    });
-   };
 
-  register() {
+  submit() {
     if (!this.registerForm.valid) {
       return;
     }
+
+    this.register();
+   }
+
+  register() {
     this.authService.createUser(this.registerForm.value).subscribe({
       next: () => {
         this.router.navigate(['../employee'])
@@ -91,28 +84,5 @@ export class RegisterComponent {
       error: error => {
         alert(error.error.message)
       }});
-  }
-
-  getEmployeeyId(id: number) {
-    this.employeeService.getEmployeeById(id).subscribe({
-      next: employee => this.onEmployeeRetrieved(employee)
-    })
-  }
-
-  onEmployeeRetrieved(employee: Employee): void {
-    this.employee = employee;
-
-    this.registerForm.patchValue({
-      email: this.employee.email,
-      userName: this.employee.username,
-      firstName: this.employee.firstName,
-      lastName: this.employee.lastName,
-      phone: this.employee.phone,
-      mobile: this.employee.mobile,
-      documentNumber: this.employee.documentNumber,
-      //dateOfBirth: this.employee.dateOfBirth,
-      role: EnumRoles[this.employee.role],
-    });
-
   }
 }

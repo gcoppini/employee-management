@@ -23,7 +23,7 @@ export class EmployeeService {
     return this.http.post(this.apiUrl, data);
   }
 
-  updateEmployee(employee: Employee) {
+  updateEmployee(employee: any) {
     return this.http.put(`${this.apiUrl}/${employee.id}`, employee);
   }
 

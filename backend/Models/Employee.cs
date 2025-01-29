@@ -1,4 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using EmployeePortal.DTO;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Runtime.InteropServices;
 
 namespace EmployeePortal.Models
 {
@@ -9,16 +12,12 @@ namespace EmployeePortal.Models
 
         public Guid UserId { get; set; }
 
+        public Guid? ManagerId { get; set; }
+
         public required string FirstName { get; set; }
 
         public required string LastName { get; set; }
 
         public required string DocumentNumber { get; set; }
-
-        public required string Phone { get; set; }
-
-        public required string Mobile { get; set; }
-
-        public Employee? Manager { get; set; }
     }
 }

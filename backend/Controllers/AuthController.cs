@@ -17,7 +17,7 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> GetAllUsers() => Ok(await _authService.UserList());
 
     [HttpPost("register")]
-    public async Task<ActionResult<User>> Register(UserDto request) => Ok(await _authService.Register(request));
+    public async Task<ActionResult<User>> Register(EmployeeDto request) => Ok(await _authService.Register(request));
 
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginDto request) => Ok(await _authService.Login(request));

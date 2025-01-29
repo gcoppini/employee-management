@@ -22,13 +22,14 @@ namespace EmployeePortal.Services
             _context = context;
         }
 
-        public async Task<User> Register(UserDto request)
+        public async Task<EmployeeDto> Register(EmployeeDto request)
         {
             var user = new User
             {
                 UserName = request.UserName,
                 Email = request.Email,
-                DateOfBirth = request.DateOfBirth
+                DateOfBirth = request.DateOfBirth,
+                PhoneNumber = request.Phone,
             };
 
             var result = await _userManager.CreateAsync(user, request.Password);
@@ -47,16 +48,32 @@ namespace EmployeePortal.Services
                 FirstName = request.FirstName,
                 LastName = request.LastName,
                 DocumentNumber = request.DocumentNumber,
-                Phone = request.Phone,
-                Mobile = request.Mobile,
-                Manager = request.Manager,
-                UserId = Guid.Parse(user.Id)
+                ManagerId = request.ManagerId,
+                UserId = Guid.Parse(user.Id),
             };
             
             _context.Employees.Add(employee);
 
             await _context.SaveChangesAsync();
-            return user;
+
+
+            IList<string> list = (await _userManager.GetRolesAsync(user));
+            var userRole = (EnumRoles)Enum.Parse(typeof(EnumRoles), list.FirstOrDefault().ToString());
+            var employeeDto = new EmployeeDto
+            {
+                Id = employee.Id,
+                FirstName = employee.FirstName,
+                LastName = employee.LastName,
+                DocumentNumber = employee.DocumentNumber,
+                ManagerId = employee.ManagerId,
+                UserId = employee.UserId,
+                UserName = user.UserName,
+                Email = user.Email,
+                DateOfBirth = user.DateOfBirth,
+                Role = userRole
+            };
+
+            return employeeDto;
         }
 
         public async Task<string> Login(LoginDto request)

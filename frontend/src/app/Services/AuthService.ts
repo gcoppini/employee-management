@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { environment } from '../environments/environment';
 import { User } from '../Models/User';
+import { Employee } from '../Models/Employee';
 
 
 
@@ -31,8 +32,8 @@ export class AuthService {
   ) {}
 
   // User registration methods
-  createUser(user: any): Observable<User> {
-    return this.http.post<User>(`${this.apiURLUsers}/Auth/register`, user);
+  createUser(user: any): Observable<Employee> {
+    return this.http.post<Employee>(`${this.apiURLUsers}/Auth/register`, user);
   }
 
   // Login methods

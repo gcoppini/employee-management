@@ -44,7 +44,7 @@ export class EmployeeComponent implements OnInit {
   }
 
   edit(id:number) {
-      this.router.navigate([`../register/${id}`])
+      this.router.navigate([`../employee/${id}`])
   }
 
   del(id:number) {

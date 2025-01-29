@@ -1,5 +1,7 @@
 ﻿using EmployeePortal.Data;
+using EmployeePortal.DTO;
 using EmployeePortal.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace EmployeePortal.Repository
@@ -7,24 +9,47 @@ namespace EmployeePortal.Repository
     public class EmployeeRepository
     {
         private readonly AppDbContext db;
+        private readonly UserManager<User> _userManager;
 
-        public EmployeeRepository(AppDbContext dbContext)
+        public EmployeeRepository(AppDbContext dbContext, UserManager<User> userManager)
         {
-            this.db = dbContext;
+            _userManager = userManager;
+            db = dbContext;
         }
 
         public async Task<List<Employee>> GetAllEmployees()
         {
             return await db.Employees.ToListAsync();
         }
-        public async Task<Employee> GetEmployeeById(int id)
+        public async Task<EmployeeDto> GetEmployeeById(int id)
         {
             var employee = await db.Employees.FindAsync(id);
             if (employee == null)
             {
                 throw new Exception("Employee not found");
             }
-            return employee;
+            
+            var user = await _userManager.FindByIdAsync(employee.UserId.ToString());
+            if (user == null)
+            {
+                throw new Exception("User not found");
+            }
+
+            var employeeDto = new EmployeeDto
+            {
+                Id = employee.Id,
+                FirstName = employee.FirstName,
+                LastName = employee.LastName,
+                ManagerId = employee.ManagerId,
+                UserId = employee.UserId,
+                DocumentNumber = employee.DocumentNumber,
+                UserName = user.UserName,
+                Email = user.Email,
+                Phone = user.PhoneNumber,
+                DateOfBirth = user.DateOfBirth,
+            };
+
+            return employeeDto;
         }
         
         public async Task SaveEmployee(Employee emp)
@@ -33,19 +58,31 @@ namespace EmployeePortal.Repository
             await db.SaveChangesAsync();
         }
 
-        public async Task UpdateEmployee(int id, Employee obj)
+        public async Task UpdateEmployee(int id, EmployeeDto obj)
         {
             var employee = await db.Employees.FindAsync(id);
             if (employee == null) 
             {
                 throw new Exception("Employee not found.");
             }
+
+            var user = await _userManager.FindByIdAsync(employee.UserId.ToString());
+            if (user == null)
+            {
+                throw new Exception("User not found");
+            }
+
             employee.FirstName = obj.FirstName;
             employee.LastName = obj.LastName;
             employee.DocumentNumber = obj.DocumentNumber;
-            employee.Phone = obj.Phone;
-            employee.Manager = obj.Manager;
+            employee.ManagerId = obj.ManagerId;
 
+            user.PhoneNumber = obj.Phone;
+            user.DateOfBirth = obj.DateOfBirth;
+            user.Email = obj.Email;
+            user.UserName = obj.UserName;
+
+            await _userManager.UpdateAsync(user);
 
             await db.SaveChangesAsync();
         }

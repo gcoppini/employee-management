@@ -1,7 +1,9 @@
-﻿using EmployeePortal.Handlers;
+﻿using EmployeePortal.DTO;
+using EmployeePortal.Handlers;
 using EmployeePortal.Models;
 using EmployeePortal.Repository;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EmployeePortal.Controllers
@@ -10,17 +12,19 @@ namespace EmployeePortal.Controllers
     [ApiController]
     public class EmployeeController : ControllerBase
     {
-        private readonly EmployeeRepository emp;
+        private readonly EmployeeRepository _employeeRepository;
+        
+
         public EmployeeController(EmployeeRepository employeeRepository)
         {
-            this.emp = employeeRepository;
+            _employeeRepository = employeeRepository;
         }
 
         [Authorize]
         [HttpGet]
         public async Task<ActionResult> EmployeeList()
         {
-            var allEmployees = await emp.GetAllEmployees();
+            var allEmployees = await _employeeRepository.GetAllEmployees();
             return Ok(allEmployees);
         }
         
@@ -28,7 +32,8 @@ namespace EmployeePortal.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult> GetEmployeeById(int id)
         {
-            var employee = await emp.GetEmployeeById(id);
+            var employee = await _employeeRepository.GetEmployeeById(id);
+            
             return Ok(employee);
         }
 
@@ -37,16 +42,16 @@ namespace EmployeePortal.Controllers
         [HttpPost]
         public async Task<ActionResult> AddEmployee(Employee vm)
         {
-            await emp.SaveEmployee(vm);
+            await _employeeRepository.SaveEmployee(vm);
             return Ok(vm);
         }
 
         [Authorize]
-        [MinimumAgeAuthorize(18)]
+        //[MinimumAgeAuthorize(18)]
         [HttpPut("{id}")]
-        public async Task<ActionResult> UpdateEmployee(int id, [FromBody] Employee vm)
+        public async Task<ActionResult> UpdateEmployee(int id, [FromBody] EmployeeDto vm)
         {
-            await emp.UpdateEmployee(id, vm);
+            await _employeeRepository.UpdateEmployee(id, vm);
             return Ok(vm);
         }
 
@@ -54,7 +59,7 @@ namespace EmployeePortal.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult> DeleteEmployee(int id)
         {
-            await emp.DeleteEmployee(id);
+            await _employeeRepository.DeleteEmployee(id);
             return Ok();
         }
     }

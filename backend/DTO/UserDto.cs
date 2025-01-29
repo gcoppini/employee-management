@@ -17,7 +17,5 @@ namespace EmployeePortal.DTO
         public string DocumentNumber { get; set; }
         public string Phone { get; set; }
         public string Mobile { get; set; }
-        public Employee? Manager { get; set; }
-        
     }
 }
