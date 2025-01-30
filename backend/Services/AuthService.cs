@@ -29,7 +29,7 @@ namespace EmployeePortal.Services
                 UserName = request.UserName,
                 Email = request.Email,
                 DateOfBirth = request.DateOfBirth,
-                PhoneNumber = request.Phone,
+                PhoneNumber = request.PhoneNumber,
             };
 
             var result = await _userManager.CreateAsync(user, request.Password);

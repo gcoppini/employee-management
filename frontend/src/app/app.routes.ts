@@ -3,6 +3,7 @@ import { EmployeeComponent } from './Components/employee/employee.component';
 import { LoginComponent } from './Components/login/login.component';
 import { RegisterComponent } from './Components/register/register.component';
 import { EmployeeEditComponent } from './Components/employee-edit/employee-edit.component';
+import { ChangePasswordComponent } from './Components/change-password/change-password.component';
 
 export const routes: Routes = [
     {
@@ -20,6 +21,9 @@ export const routes: Routes = [
     {
         path: 'employee/:id', component: EmployeeEditComponent
 
+    },
+    {
+        path: "change-password", component: ChangePasswordComponent
     },
     { 
         path: '**', redirectTo: 'login' 

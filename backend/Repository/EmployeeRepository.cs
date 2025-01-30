@@ -1,4 +1,5 @@
-﻿using EmployeePortal.Data;
+﻿using Azure.Core;
+using EmployeePortal.Data;
 using EmployeePortal.DTO;
 using EmployeePortal.Models;
 using Microsoft.AspNetCore.Identity;
@@ -10,8 +11,9 @@ namespace EmployeePortal.Repository
     {
         private readonly AppDbContext db;
         private readonly UserManager<User> _userManager;
-
-        public EmployeeRepository(AppDbContext dbContext, UserManager<User> userManager)
+        
+        public EmployeeRepository(AppDbContext dbContext, 
+                                    UserManager<User> userManager)
         {
             _userManager = userManager;
             db = dbContext;
@@ -35,6 +37,13 @@ namespace EmployeePortal.Repository
                 throw new Exception("User not found");
             }
 
+            var userRoles = (await _userManager.GetRolesAsync(user)).FirstOrDefault();
+            var role = EnumRoles.Employee;
+
+            if (userRoles != null) { 
+                 role = (EnumRoles)Enum.Parse(typeof(EnumRoles), userRoles,true);
+            }
+
             var employeeDto = new EmployeeDto
             {
                 Id = employee.Id,
@@ -45,8 +54,9 @@ namespace EmployeePortal.Repository
                 DocumentNumber = employee.DocumentNumber,
                 UserName = user.UserName,
                 Email = user.Email,
-                Phone = user.PhoneNumber,
+                PhoneNumber = user.PhoneNumber,
                 DateOfBirth = user.DateOfBirth,
+                Role = role
             };
 
             return employeeDto;
@@ -77,10 +87,28 @@ namespace EmployeePortal.Repository
             employee.DocumentNumber = obj.DocumentNumber;
             employee.ManagerId = obj.ManagerId;
 
-            user.PhoneNumber = obj.Phone;
+            user.PhoneNumber = obj.PhoneNumber;
             user.DateOfBirth = obj.DateOfBirth;
             user.Email = obj.Email;
             user.UserName = obj.UserName;
+
+            var userRoles = await _userManager.GetRolesAsync(user);
+            var newRole = obj.Role;
+
+            if (userRoles != null && userRoles.Count > 0)
+            {
+                var currentRole = (EnumRoles)Enum.Parse(typeof(EnumRoles), userRoles.First(), true);
+                
+                if (currentRole != newRole)
+                {
+                    await _userManager.RemoveFromRoleAsync(user, Enum.GetName(currentRole).ToUpper());
+                    await _userManager.AddToRoleAsync(user, Enum.GetName(newRole).ToUpper());
+                }
+            }
+            else
+            {
+                await _userManager.AddToRoleAsync(user, Enum.GetName(newRole).ToUpper());
+            }
 
             await _userManager.UpdateAsync(user);
 

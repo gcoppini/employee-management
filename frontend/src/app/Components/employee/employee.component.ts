@@ -20,7 +20,7 @@ import { Router } from '@angular/router';
 
 export class EmployeeComponent implements OnInit {
 
-  displayedColumns: string[] = ['id','documentNumber','firstName','lastName','phone','mobile','edit','del'];
+  displayedColumns: string[] = ['id','documentNumber','firstName','lastName','phoneNumber','role','edit','del'];
   employeeList: Employee[] = [];
   empService = inject(EmployeeService);
 

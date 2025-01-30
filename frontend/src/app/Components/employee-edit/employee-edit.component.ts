@@ -11,6 +11,7 @@ import { EnumRoles } from '../../Models/EnumRoles';
 import { MatCard, MatCardContent, MatCardTitle } from '@angular/material/card';
 import { CommonModule } from '@angular/common';
 import { MatInputModule } from '@angular/material/input';
+import { MatButton } from '@angular/material/button';
 
 
 @Component({
@@ -28,7 +29,8 @@ import { MatInputModule } from '@angular/material/input';
             MatCard,
             MatCardContent,
             MatCardTitle,
-            MatInputModule
+            MatInputModule,
+            MatButton
           ],
   templateUrl: './employee-edit.component.html',
   styleUrl: './employee-edit.component.scss'
@@ -39,19 +41,17 @@ export class EmployeeEditComponent {
   employee?: Employee | undefined;
   selected: EnumRoles = EnumRoles.Employee;
 
-  public registerForm = new FormGroup({
+  registerForm = new FormGroup({
+    id: new FormControl(""),
+    userid: new FormControl(""),
     email: new FormControl("", [Validators.required, Validators.email]),
     userName: new FormControl("", [Validators.required]),
     firstName: new FormControl("", [Validators.required]),
     lastName: new FormControl("", [Validators.required]),
-    phone: new FormControl("", [Validators.required]),
+    phoneNumber: new FormControl("", [Validators.required]),
     documentNumber: new FormControl("", [Validators.required]),
     dateOfBirth: new FormControl("", [Validators.required]),
     role: new FormControl("", [Validators.required]),
-    password: new FormControl("", [Validators.required]),
-    passwordConfirm: new FormControl("", [Validators.required, CustomValidators.passwordsMatching]),
-    id: new FormControl(""),
-    userid: new FormControl("")
   },
     // add custom Validators to the form, to make sure that password and passwordConfirm are equal
     { validators: CustomValidators.passwordsMatching }
@@ -78,7 +78,7 @@ export class EmployeeEditComponent {
       return;
     }
 
-    if(this.id > 0){
+    if(this.id > 0) {
       this.update();
     } 
    }
@@ -107,7 +107,7 @@ export class EmployeeEditComponent {
       userName: this.employee.userName,
       firstName: this.employee.firstName,
       lastName: this.employee.lastName,
-      phone: this.employee.phoneNumber,
+      phoneNumber: this.employee.phoneNumber,
       documentNumber: this.employee.documentNumber,
       dateOfBirth: this.employee.dateOfBirth.toString(),
       role: EnumRoles[this.employee.role],

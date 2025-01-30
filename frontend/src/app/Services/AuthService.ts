@@ -12,7 +12,6 @@ import { Employee } from '../Models/Employee';
   providedIn: 'root'
 })
 export class AuthService {
-  
   private redirectUrl: string | null = null;
   private authToken: string | null = null;
   
@@ -137,5 +136,9 @@ export class AuthService {
     const url = this.redirectUrl;
     this.redirectUrl = null;
     return url;
+  }
+
+  changeUserPassword(value: Partial<{ password: string | null; passwordConfirm: string | null; }>): Observable<any> {
+    return this.http.post(`${this.apiURLUsers}/reset-password/`, { value });
   }
 }
