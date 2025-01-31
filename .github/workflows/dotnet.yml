@@ -22,11 +22,11 @@ jobs:
         dotnet-version: 8.0.x
         working-directory: ./backend
     - name: Restore dependencies
-      run: dotnet restore
+      run: dotnet restore ./EmployeeManagement.sln
       working-directory: ./backend
     - name: Build
-      run: dotnet build --no-restore
+      run: dotnet build ./Company.EmployeeManagement.Web.Api.csproj --no-restore
       working-directory: ./backend
     - name: Test
-      run: dotnet test --no-build --verbosity normal
+      run: dotnet test ./EmployeeManagement.sln --no-build --verbosity normal
       working-directory: ./backend
